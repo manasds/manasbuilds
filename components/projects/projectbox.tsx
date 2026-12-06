@@ -65,7 +65,7 @@ export const ProjectBox = ({
           </div>
         )}
       </div>
-      <p className="text-sm text-gray-500 dark:text-gray-400 tracking-tight max-w-lg px-2 ">
+      <p className="text-sm text-gray-500 dark:text-gray-400 tracking-tight max-w-lg px-2 line-clamp-2">
         {description}
       </p>
       <div className="relative z-20 flex justify-between pointer-events-none">

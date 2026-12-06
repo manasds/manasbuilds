@@ -14,6 +14,20 @@ export type projecttype = {
 };
 export const projects: projecttype[] = [
   {
+    id: 4,
+    title: "Tasky",
+    slug: "tasky",
+    date: "2026-12-06",
+    status: "live",
+    description:
+      "Daily planner with a task board, calendar, focus timer, and time tracker — works offline.",
+    content:
+      "Plan your day on a board and a calendar, run a focus timer, and see the hours you put into building and learning. Includes a drag-and-drop task board, week calendar for time-blocking, focus timer with analytics, and a canvas for saved links — free and works offline.",
+    url: "https://tasky.manasbuilds.me",
+    bg: "/images/bg8.webp",
+    src: ["/tasky.png"],
+  },
+  {
     id: 1,
     title: "Flint",
     slug: "flint",
@@ -38,17 +52,5 @@ export const projects: projecttype[] = [
     github: "https://github.com/manasds/backend-stuff/src/job",
     bg: "/images/bg3.avif",
     src : ["/image-resize.webp"]
-  },
-  {
-    id: 3,
-    title: "quicknote",
-    slug: "quicknote",
-    date: "2026-03-15",
-    status: "building",
-    content: "take notes directly from browser to your obsidian vault",
-    description : "take notes directly from browser to your obsidian vault" ,
-    url: "https://github.com/manasds",
-    bg: "/images/bg8.webp",
-    
   },
 ];

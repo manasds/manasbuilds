@@ -3,6 +3,7 @@ import { projects } from "@/data/projects/projects";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { ArrowUpRight, Github } from "lucide-react";
 
 export async function generateStaticParams() {
   return projects.map((project) => ({
@@ -65,23 +66,31 @@ export default async function ProjectPage({
         </div>
         <div className="mt-8 text-neutral-700 font-mono dark:text-neutral-100">{project.content}</div>
       </Container>
-      <div className="fixed bottom-12 left-1/2 -translate-x-1/2 rounded-full w-80 h-12 flex justify-between px-8 items-center shadow-[0_3px_10px_rgb(0,0,0,0.2)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.14),0_8px_32px_rgba(255,255,255,0.2)] ">
+      <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 rounded-full border border-neutral-200/80 bg-white/85 p-1.5 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.08)] dark:border-white/10 dark:bg-neutral-900/85 dark:shadow-[0_8px_30px_rgb(0,0,0,0.45)]">
+        {project.github && (
+          <a
+            className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white"
+            href={project.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="project_repo_clicked"
+            data-track-slug={slug}
+          >
+            <Github className="size-4" />
+            <span>View Repo</span>
+          </a>
+        )}
         <a
-          className="text-sm text-neutral-800 dark:text-neutral-100  underline underline-offset-5 hover:scale-105 active:scale-100"
-          href={project.github}
-          data-track="project_repo_clicked"
-          data-track-slug={slug}
-        >
-          View Repo
-        </a>
-        <a
-          className="text-sm text-neutral-800 dark:text-neutral-100 hover:text-blue-70 underline underline-offset-5 hover:scale-105 active:scale-100"
+          className="inline-flex items-center gap-1.5 rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-neutral-800 active:scale-[0.98] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
           href={project.url}
+          target="_blank"
+          rel="noopener noreferrer"
           data-track="project_live_clicked"
           data-track-slug={slug}
           data-track-location="detail"
         >
-          View Live
+          <span>View Live</span>
+          <ArrowUpRight className="size-4" />
         </a>
       </div>
     </div>

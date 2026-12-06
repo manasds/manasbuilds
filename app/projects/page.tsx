@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "Projects Manas is building and has shipped, including Flint (peer-to-peer file sharing), an image resizer and Quicknote.",
+    "Projects Manas is building and has shipped, including Tasky (daily planner, focus timer & time tracker), Flint (peer-to-peer file sharing), and an image resizer.",
   alternates: { canonical: "/projects" },
 };
 
