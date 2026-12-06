@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { preconnect } from "react-dom";
 import { PortableText, type SanityDocument } from "next-sanity";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import type { SanityImageSource } from "@sanity/image-url";
@@ -12,7 +13,22 @@ import { BlogReadTracker } from "@/components/blog-read-tracker";
 import readingTime from "reading-time";
 
 const POST_QUERY = `*[_type == "post" && slug.current == $slug][0]{
-  _id, title, slug, publishedAt, body, image, description
+  _id,
+  title,
+  slug,
+  publishedAt,
+  description,
+  image {
+    ...,
+    "dimensions": asset->metadata.dimensions { width, height }
+  },
+  body[]{
+    ...,
+    _type == "image" => {
+      ...,
+      "dimensions": asset->metadata.dimensions { width, height }
+    }
+  }
 }`;
 
 const { projectId, dataset } = client.config();
@@ -21,7 +37,7 @@ const urlFor = (source: SanityImageSource) =>
     ? createImageUrlBuilder({ projectId, dataset }).image(source)
     : null;
 
-const options = { next: { revalidate: 60 } };
+const options = { next: { revalidate: 3600 } };
 
 async function highlightCodeBlocks(body: unknown[]) {
   return Promise.all(
@@ -88,15 +104,27 @@ const portableTextComponents = {
           </code>
         </pre>
       ),
-    image: ({ value }: { value: SanityImageSource & { alt?: string } }) => {
+    image: ({
+      value,
+    }: {
+      value: SanityImageSource & {
+        alt?: string;
+        dimensions?: { width: number; height: number };
+      };
+    }) => {
       const imageUrl = urlFor(value)?.width(1200).auto("format").quality(75).url();
       if (!imageUrl) return null;
+      const dims = value.dimensions;
       return (
         <div className="my-6 flex justify-center">
           <img
             src={imageUrl}
             alt={value.alt ?? ""}
-            className="max-h-120 w-full max-w-3xl rounded-xl object-contain"
+            width={dims?.width}
+            height={dims?.height}
+            loading="lazy"
+            decoding="async"
+            className="h-auto max-h-120 w-full max-w-3xl rounded-xl object-contain"
           />
         </div>
       );
@@ -165,6 +193,7 @@ export default async function PostPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  preconnect("https://cdn.sanity.io");
   const post = await client.fetch<SanityDocument>(
     POST_QUERY,
     await params,
@@ -177,6 +206,13 @@ export default async function PostPage({
   const postImageUrl = post.image
     ? urlFor(post.image)?.width(640).auto("format").quality(75).url()
     : null;
+  const coverDims = post.image?.dimensions as
+    | { width: number; height: number }
+    | undefined;
+  const coverWidth = coverDims ? 320 : undefined;
+  const coverHeight = coverDims
+    ? Math.round((320 * coverDims.height) / coverDims.width)
+    : undefined;
   const url = absoluteUrl(`/blog/${post.slug?.current}`);
   const readingMinutes = Array.isArray(post.body)
     ? Math.max(1, Math.round(readingTime(portableTextToPlain(post.body)).minutes))
@@ -210,6 +246,10 @@ export default async function PostPage({
           <img
             src={postImageUrl}
             alt={post.title}
+            width={coverWidth}
+            height={coverHeight}
+            fetchPriority="high"
+            decoding="async"
             className="h-auto w-80 rounded-xl"
             style={{ maxWidth: "100%" }}
           />

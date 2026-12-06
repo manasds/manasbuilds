@@ -13,7 +13,7 @@ const POSTS_QUERY = `*[
   && defined(slug.current)
 ]|order(publishedAt desc)[0...12]{_id, description, title, slug, publishedAt}`;
 
-const options = { next: { revalidate: 30 } };
+const options = { next: { revalidate: 3600 } };
 
 export const metadata: Metadata = {
   title: "Blog",

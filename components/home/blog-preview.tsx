@@ -9,7 +9,7 @@ const POSTS_QUERY = `*[
   && defined(slug.current)
 ]|order(publishedAt desc)[0...4]{_id, description, title, slug, publishedAt}`;
 
-const options = { next: { revalidate: 30 } };
+const options = { next: { revalidate: 3600 } };
 
 export async function BlogPreview() {
   const posts = await client.fetch<SanityDocument[]>(POSTS_QUERY, {}, options);

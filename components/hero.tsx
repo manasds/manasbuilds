@@ -18,7 +18,7 @@ export const Hero = () => {
           loading="eager"
           fetchPriority="high"
           placeholder="blur"
-          sizes="100vw"
+          sizes="(max-width: 896px) 100vw, 896px"
           className="object-cover object-center"
         />
       </div>
