@@ -1,11 +1,13 @@
 export type projecttype = {
   id: number;
   title: string;
+  seoTitle?: string;
+  applicationCategory?: string;
   slug: string;
   date?: string;
   status: "building" | "live";
   content: string;
-  description : string ;
+  description: string;
   url: string;
   github?: string;
   src?: string[];
@@ -16,6 +18,8 @@ export const projects: projecttype[] = [
   {
     id: 4,
     title: "Tasky",
+    seoTitle: "Tasky — Offline Daily Planner & Focus Timer",
+    applicationCategory: "ProductivityApplication",
     slug: "tasky",
     date: "2026-12-06",
     status: "live",
@@ -30,27 +34,33 @@ export const projects: projecttype[] = [
   {
     id: 1,
     title: "Flint",
+    seoTitle: "Flint — Free WebRTC P2P File Transfer",
+    applicationCategory: "UtilitiesApplication",
     slug: "flint",
     date: "2026-07-09",
     status: "live",
-    description :"Share file peer to peer without any login , signup or uploads" ,
-    content: "Share file peer to peer without any login , signup or uploads , just drag and drop and share the link via Qr and you are done!!",
+    description:
+      "Share files peer-to-peer without any login, signup, or uploads.",
+    content:
+      "Share files peer-to-peer without any login, signup, or uploads — just drag and drop and share the link via QR code and you are done.",
     url: "https://flint.manasbuilds.me",
     github: "https://github.com/manasds/flint",
     bg: "/images/bg2.jpg",
-    src : ["/flint.webp" , "/flint-2.webp"]
+    src: ["/flint.webp", "/flint-2.webp"],
   },
   {
     id: 2,
     title: "image-resizer",
+    seoTitle: "Image Resizer — Fast Online Image Resizing Tool",
+    applicationCategory: "MultimediaApplication",
     slug: "image-resizer",
     date: "2026-07-12",
     status: "live",
     content: "resize yoour images easily now",
-    description : "resize yoour images easily now" ,
+    description: "resize yoour images easily now",
     url: "https://image-resize-md.vercel.app",
     github: "https://github.com/manasds/backend-stuff/src/job",
     bg: "/images/bg3.avif",
-    src : ["/image-resize.webp"]
+    src: ["/image-resize.webp"],
   },
 ];

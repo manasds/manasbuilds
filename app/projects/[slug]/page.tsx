@@ -1,5 +1,7 @@
 import { Container } from "@/components/container";
+import { JsonLd } from "@/components/json-ld";
 import { projects } from "@/data/projects/projects";
+import { absoluteUrl, siteConfig } from "@/lib/site";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -20,15 +22,25 @@ export async function generateMetadata({
   const project = projects.find((p) => p.slug === slug);
   if (!project) return {};
 
+  const title = project.seoTitle ?? project.title;
+  const url = absoluteUrl(`/projects/${project.slug}`);
+  const image = project.src?.[0] ? absoluteUrl(project.src[0]) : undefined;
+
   return {
-    title: project.title,
+    title,
     description: project.description,
-    alternates: { canonical: `/projects/${project.slug}` },
+    alternates: { canonical: url },
     openGraph: {
-      title: project.title,
+      title,
       description: project.description,
-      url: `/projects/${project.slug}`,
-      images: project.src?.[0] ? [{ url: project.src[0] }] : undefined,
+      url,
+      images: image ? [{ url: image }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: project.description,
+      images: image ? [image] : undefined,
     },
   };
 }
@@ -44,8 +56,36 @@ export default async function ProjectPage({
     notFound();
   }
 
+  const pageUrl = absoluteUrl(`/projects/${project.slug}`);
+  const screenshots = project.src?.map((img) => absoluteUrl(img));
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: project.title,
+    description: project.content || project.description,
+    applicationCategory: project.applicationCategory ?? "WebApplication",
+    operatingSystem: "Any",
+    url: project.url,
+    mainEntityOfPage: pageUrl,
+    ...(project.date ? { datePublished: project.date } : {}),
+    ...(screenshots?.[0] ? { image: screenshots[0], screenshot: screenshots } : {}),
+    ...(project.github ? { sameAs: project.github } : {}),
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+    author: {
+      "@type": "Person",
+      "@id": `${siteConfig.url}/#person`,
+      name: siteConfig.author,
+      url: siteConfig.url,
+    },
+  };
+
   return (
     <div className="h-screen relative">
+      <JsonLd data={jsonLd} />
       <Container>
         <h1 className="text-4xl font-medium text-neutral-800 tracking-wider dark:text-neutral-200 my-8">
           {project.title}
