@@ -1,4 +1,2 @@
-export const yap = "Hey this is Manas";
-
-export const tagline =
-  "building ,breaking and iterating stuff";
+export const yap = "Hey, this is Manas";
+export const tagline = "Building, breaking and iterating stuff.";

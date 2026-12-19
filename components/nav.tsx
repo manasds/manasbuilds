@@ -10,7 +10,7 @@ const navlinks = [
   { title: "Blog", href: "/blog" },
   { title: "Projects", href: "/projects" },
   { title: "Contact", href: "/contact" },
-  { title: "learning", href: "/learning" },
+  { title: "Learning", href: "/learning" },
 ];
 
 export const Nav = () => {

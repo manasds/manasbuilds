@@ -1,0 +1,52 @@
+.hero {
+  --sky: #f8ebd0;
+  --ink: #173934;
+  --scene: url("/sundown.svg");
+  display: flex;
+  align-items: center;
+  min-height: 164px;
+  padding: 20px clamp(16px, 3.5vw, 32px);
+  border-radius: 12px;
+  color: var(--ink);
+  background:
+    linear-gradient(
+      90deg,
+      var(--sky) max(42%, 100% - 340px),
+      transparent max(65%, 100% - 210px)
+    ),
+    var(--scene) right bottom / auto 100% no-repeat var(--sky);
+}
+
+@media (max-width: 639px) {
+  .hero {
+    min-height: 176px;
+    background:
+      linear-gradient(90deg, var(--sky) 25%, transparent 72%),
+      linear-gradient(var(--sky) 12%, transparent 42%),
+      var(--scene) right bottom / min(90%, 310px) auto no-repeat var(--sky);
+  }
+}
+
+:global(.dark) .hero {
+  --sky: #111636;
+  --ink: #fff9ea;
+  --scene: url("/night-shift.svg");
+}
+
+.hero h1 {
+  font:
+    600 clamp(1.25rem, 3.75vw, 1.5rem)/1.333 var(--font-geist-mono),
+    monospace;
+  letter-spacing: -0.025em;
+}
+
+.hero a {
+  color: var(--ink);
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  background-color: color-mix(in srgb, var(--sky) 80%, transparent);
+}
+
+.hero a:is(:hover, :focus-visible) {
+  background-color: var(--ink);
+  color: var(--sky);
+}

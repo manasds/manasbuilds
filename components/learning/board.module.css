@@ -1,0 +1,23 @@
+/* Let the navigation determine its own height at every breakpoint. */
+:global(body):has(.canvas) {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+
+:global(main):has(.canvas) {
+  display: flex;
+  flex: 1;
+}
+
+.canvas {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  overflow: clip;
+  background-image: radial-gradient(
+    color-mix(in srgb, currentColor 16%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+}
