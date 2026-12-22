@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { type SanityDocument } from "next-sanity";
 
-import { client } from "@/sanity/client";
+import { client, postFetchOptions } from "@/sanity/client";
 import { Container } from "@/components/container";
 import { Separator } from "@/components/ui/separator";
 import { ArrowRight } from "lucide-react";
@@ -13,8 +13,6 @@ const POSTS_QUERY = `*[
   && defined(slug.current)
 ]|order(publishedAt desc)[0...12]{_id, description, title, slug, publishedAt}`;
 
-const options = { next: { revalidate: 3600 } };
-
 export const metadata: Metadata = {
   title: "Blog",
   description:
@@ -23,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export default async function IndexPage() {
-  const posts = await client.fetch<SanityDocument[]>(POSTS_QUERY, {}, options);
+  const posts = await client.fetch<SanityDocument[]>(POSTS_QUERY, {}, postFetchOptions);
   return (
     <div className="min-h-screen relative font-mono">
       <Container className="relative z-10 pt-16 max-w-3xl mx-auto pb-16">

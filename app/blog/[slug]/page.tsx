@@ -4,7 +4,7 @@ import { PortableText, type SanityDocument } from "next-sanity";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import type { SanityImageSource } from "@sanity/image-url";
 import { codeToHtml } from "shiki";
-import { client } from "@/sanity/client";
+import { client, postFetchOptions } from "@/sanity/client";
 import Link from "next/link";
 import { Container } from "@/components/container";
 import { JsonLd } from "@/components/json-ld";
@@ -37,8 +37,6 @@ const urlFor = (source: SanityImageSource) =>
     ? createImageUrlBuilder({ projectId, dataset }).image(source)
     : null;
 
-const options = { next: { revalidate: 3600 } };
-
 async function highlightCodeBlocks(body: unknown[]) {
   return Promise.all(
     body.map(async (block) => {
@@ -54,7 +52,7 @@ async function highlightCodeBlocks(body: unknown[]) {
         if (!code) return block;
 
         const html = await codeToHtml(code, {
-          lang: language || "ts",
+          lang: language === "golang" ? "go" : language || "text",
           theme: "github-dark",
           transformers: [
             {
@@ -68,6 +66,9 @@ async function highlightCodeBlocks(body: unknown[]) {
               },
             },
           ],
+        }).catch((error) => {
+          console.warn("Rendering plain code instead", language, error);
+          return null;
         });
 
         return {
@@ -94,7 +95,7 @@ const portableTextComponents = {
           dangerouslySetInnerHTML={{ __html: value.highlightedCode }}
         />
       ) : (
-        <pre className="overflow-x-auto rounded-xl border border-neutral-200/60 bg-neutral-900 text-sm text-neutral-900 dark:border-white/10 dark:text-neutral-100">
+        <pre className="overflow-x-auto rounded-xl border border-neutral-200/60 bg-neutral-900 text-sm text-neutral-100 dark:border-white/10 dark:text-neutral-100">
           <code
             className={
               value.language ? `language-${value.language}` : undefined
@@ -146,7 +147,7 @@ export async function generateStaticParams() {
   const slugs = await client.fetch(
     `*[_type == "post" && defined(slug.current)][].slug.current`,
     {},
-    options,
+    postFetchOptions,
   );
   return slugs.map((slug: string) => ({ slug }));
 }
@@ -157,7 +158,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await client.fetch(POST_QUERY, { slug }, options);
+  const post = await client.fetch(POST_QUERY, { slug }, postFetchOptions);
 
   if (!post) return {};
 
@@ -197,7 +198,7 @@ export default async function PostPage({
   const post = await client.fetch<SanityDocument>(
     POST_QUERY,
     await params,
-    options,
+    postFetchOptions,
   );
   const bodyWithHighlight = Array.isArray(post.body)
     ? await highlightCodeBlocks(post.body)

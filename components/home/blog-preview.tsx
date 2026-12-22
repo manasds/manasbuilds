@@ -2,17 +2,15 @@ import Link from "next/link";
 import { type SanityDocument } from "next-sanity";
 import { DashedSeparator } from "@/components/dashed-separator";
 import { SectionHeader } from "@/components/home/section-header";
-import { client } from "@/sanity/client";
+import { client, postFetchOptions } from "@/sanity/client";
 
 const POSTS_QUERY = `*[
   _type == "post"
   && defined(slug.current)
 ]|order(publishedAt desc)[0...4]{_id, description, title, slug, publishedAt}`;
 
-const options = { next: { revalidate: 3600 } };
-
 export async function BlogPreview() {
-  const posts = await client.fetch<SanityDocument[]>(POSTS_QUERY, {}, options);
+  const posts = await client.fetch<SanityDocument[]>(POSTS_QUERY, {}, postFetchOptions);
 
   return (
     <section>
