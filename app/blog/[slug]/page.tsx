@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { getIntro, getPosts } from "@/sanity/posts";
 import { technicalTypes } from "@/components/blog/technical";
 import { searchExample } from "@/components/blog/legacy-search";
+import { References } from "@/components/blog/references";
 import { CodeBlock } from "@/components/blog/code-block";
 import {
   headings,
@@ -39,6 +40,7 @@ const POST_QUERY = `*[_type == "post" && slug.current == $slug][0]{
     ...,
     "dimensions": asset->metadata.dimensions { width, height }
   },
+  sourceLinks[]{_key, title, url},
   body[]{
     ...,
     _type == "image" => {
@@ -115,6 +117,7 @@ const getPost = cache(async (slug: string) => {
       publishedAt: intro.metadata.publishedAt,
       image: null,
       body: [],
+      sourceLinks: [],
     },
   };
 });
@@ -250,6 +253,7 @@ export default async function PostPage({
             </div>
           )}
         </div>
+        <References links={post.sourceLinks} />
       </article>
     </Container>
   );
