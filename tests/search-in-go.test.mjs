@@ -11,14 +11,11 @@ test("BM25 fractions and IDF render as accessible equations", () => {
   assert.match(article, /\\operatorname\{IDF\}.*?\\ln\\left\(1\+\\frac/);
   assert.doesNotMatch(article, /──────/);
 });
-test("technical article has working section links and collapsible code", () => {
+test("technical article has plain headings and collapsible code", () => {
   assert.doesNotMatch(article, /Table of contents|On this page/);
   const headings = article.match(/<h[2-6] id="section-[^"]+"/g) ?? [];
   assert.ok(headings.length >= 3);
-  assert.equal(
-    (article.match(/aria-label="Copy section link"/g) ?? []).length,
-    headings.length,
-  );
+  assert.doesNotMatch(article, /Copy section link/);
   assert.match(article, /<h2\b/);
   assert.match(article, /<details><summary[^>]*>Full code/);
   assert.match(article, /Copy code/);

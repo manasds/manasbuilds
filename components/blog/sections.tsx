@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { CopyButton } from "./copy-button";
 
 type Block = {
   _key?: string;
@@ -60,8 +59,8 @@ function Heading({
     "h2" | "h3" | "h4" | "h5" | "h6";
   const id = anchor(value);
   return (
-    <Tag id={id} className="group scroll-mt-10">
-      {children} <CopyButton anchor={id} />
+    <Tag id={id} className="scroll-mt-10">
+      {children}
     </Tag>
   );
 }
