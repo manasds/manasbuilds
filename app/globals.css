@@ -307,7 +307,8 @@
   background: color-mix(in srgb, currentColor 5%, transparent);
 }
 .article-body .katex-display {
-  margin: 0.35em auto;
+  margin: 0.35em 0;
+  text-align: left;
   width: max-content;
 }
 .article-body .katex {
