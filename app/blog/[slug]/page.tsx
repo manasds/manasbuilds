@@ -1,9 +1,22 @@
 import type { Metadata } from "next";
+import { Assistant } from "next/font/google";
 import { preconnect } from "react-dom";
 import { PortableText, type SanityDocument } from "next-sanity";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import type { SanityImageSource } from "@sanity/image-url";
-import { codeToHtml } from "shiki";
+import { cache } from "react";
+import { notFound } from "next/navigation";
+import { getIntro, getPosts } from "@/sanity/posts";
+import { technicalTypes } from "@/components/blog/technical";
+import { searchExample } from "@/components/blog/legacy-search";
+import { CodeBlock } from "@/components/blog/code-block";
+import {
+  Contents,
+  headings,
+  blockText,
+  prepareBlocks,
+} from "@/components/blog/sections";
+import { CustomMDX } from "@/components/mdx";
 import { client, postFetchOptions } from "@/sanity/client";
 import Link from "next/link";
 import { Container } from "@/components/container";
@@ -12,11 +25,16 @@ import { siteConfig, absoluteUrl } from "@/lib/site";
 import { BlogReadTracker } from "@/components/blog-read-tracker";
 import readingTime from "reading-time";
 
+const articleFont = Assistant({
+  subsets: ["latin"],
+  weight: ["500", "700"],
+});
+
 const POST_QUERY = `*[_type == "post" && slug.current == $slug][0]{
   _id,
   title,
   slug,
-  publishedAt,
+  "publishedAt": coalesce(publishedAt, _createdAt),
   description,
   image {
     ...,
@@ -37,74 +55,18 @@ const urlFor = (source: SanityImageSource) =>
     ? createImageUrlBuilder({ projectId, dataset }).image(source)
     : null;
 
-async function highlightCodeBlocks(body: unknown[]) {
-  return Promise.all(
-    body.map(async (block) => {
-      if (
-        typeof block === "object" &&
-        block !== null &&
-        (block as { _type?: string })._type === "code"
-      ) {
-        const { code, language } = block as {
-          code?: string;
-          language?: string;
-        };
-        if (!code) return block;
-
-        const html = await codeToHtml(code, {
-          lang: language === "golang" ? "go" : language || "text",
-          theme: "github-dark",
-          transformers: [
-            {
-              pre(node) {
-                // Let our wrapper control the background, similar to /blog (rehype-pretty-code keepBackground: false)
-                const props =
-                  (node.properties as Record<string, unknown> | undefined) ??
-                  {};
-                delete props.style;
-                node.properties = props as typeof node.properties;
-              },
-            },
-          ],
-        }).catch((error) => {
-          console.warn("Rendering plain code instead", language, error);
-          return null;
-        });
-
-        return {
-          ...(block as Record<string, unknown>),
-          highlightedCode: html,
-        };
-      }
-
-      return block;
-    }),
-  );
-}
-
 const portableTextComponents = {
+  block: {
+    ...headings,
+    mapping: ({ children }: { children?: React.ReactNode }) => (
+      <p className="mapping font-mono text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+        {children}
+      </p>
+    ),
+  },
   types: {
-    code: ({
-      value,
-    }: {
-      value: { language?: string; code?: string; highlightedCode?: string };
-    }) =>
-      value.highlightedCode ? (
-        <div
-          className="my-6 overflow-x-auto rounded-xl bg-neutral-900 text-sm dark:border-white/10"
-          dangerouslySetInnerHTML={{ __html: value.highlightedCode }}
-        />
-      ) : (
-        <pre className="overflow-x-auto rounded-xl border border-neutral-200/60 bg-neutral-900 text-sm text-neutral-100 dark:border-white/10 dark:text-neutral-100">
-          <code
-            className={
-              value.language ? `language-${value.language}` : undefined
-            }
-          >
-            {value.code}
-          </code>
-        </pre>
-      ),
+    ...technicalTypes,
+    code: CodeBlock,
     image: ({
       value,
     }: {
@@ -113,11 +75,15 @@ const portableTextComponents = {
         dimensions?: { width: number; height: number };
       };
     }) => {
-      const imageUrl = urlFor(value)?.width(1200).auto("format").quality(75).url();
+      const imageUrl = urlFor(value)
+        ?.width(1200)
+        .auto("format")
+        .quality(75)
+        .url();
       if (!imageUrl) return null;
       const dims = value.dimensions;
       return (
-        <div className="my-6 flex justify-center">
+        <div className="flex justify-center">
           <img
             src={imageUrl}
             alt={value.alt ?? ""}
@@ -125,7 +91,7 @@ const portableTextComponents = {
             height={dims?.height}
             loading="lazy"
             decoding="async"
-            className="h-auto max-h-120 w-full max-w-3xl rounded-xl object-contain"
+            className="h-auto max-h-120 w-full rounded-xl object-contain"
           />
         </div>
       );
@@ -133,23 +99,29 @@ const portableTextComponents = {
   },
 };
 
-function portableTextToPlain(blocks: unknown[]): string {
-  return blocks
-    .map((block) => {
-      const b = block as { _type?: string; children?: { text?: string }[]; code?: string };
-      if (b._type === "code") return b.code ?? "";
-      return (b.children ?? []).map((c) => c.text ?? "").join("");
-    })
-    .join("\n");
-}
-
-export async function generateStaticParams() {
-  const slugs = await client.fetch(
-    `*[_type == "post" && defined(slug.current)][].slug.current`,
-    {},
+const getPost = cache(async (slug: string) => {
+  const post = await client.fetch<SanityDocument | null>(
+    POST_QUERY,
+    { slug },
     postFetchOptions,
   );
-  return slugs.map((slug: string) => ({ slug }));
+  if (post) return { post, intro: null };
+  const intro = slug === "starting-blog" ? getIntro() : null;
+  if (!intro) notFound();
+  return {
+    intro,
+    post: {
+      title: intro.metadata.title,
+      description: intro.metadata.summary,
+      publishedAt: intro.metadata.publishedAt,
+      image: null,
+      body: [],
+    },
+  };
+});
+
+export async function generateStaticParams() {
+  return (await getPosts()).map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -158,10 +130,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await client.fetch(POST_QUERY, { slug }, postFetchOptions);
-
-  if (!post) return {};
-
+  const { post } = await getPost(slug);
   const url = absoluteUrl(`/blog/${slug}`);
   const imageUrl = post.image
     ? (urlFor(post.image)?.width(1200).height(630).url() ??
@@ -195,29 +164,23 @@ export default async function PostPage({
   params: Promise<{ slug: string }>;
 }) {
   preconnect("https://cdn.sanity.io");
-  const post = await client.fetch<SanityDocument>(
-    POST_QUERY,
-    await params,
-    postFetchOptions,
-  );
-  const bodyWithHighlight = Array.isArray(post.body)
-    ? await highlightCodeBlocks(post.body)
-    : post.body;
+  const { slug } = await params;
+  const { post, intro } = await getPost(slug);
+  const blocks = Array.isArray(post.body) ? post.body : [];
+  const body = prepareBlocks(slug === "search-in-go" ? blocks.map(searchExample) : blocks);
   // Rendered at 320px wide; 640 covers 2x screens. Sanity serves AVIF/WebP via auto("format").
   const postImageUrl = post.image
     ? urlFor(post.image)?.width(640).auto("format").quality(75).url()
     : null;
   const coverDims = post.image?.dimensions as
-    | { width: number; height: number }
-    | undefined;
+    { width: number; height: number } | undefined;
   const coverWidth = coverDims ? 320 : undefined;
   const coverHeight = coverDims
     ? Math.round((320 * coverDims.height) / coverDims.width)
     : undefined;
-  const url = absoluteUrl(`/blog/${post.slug?.current}`);
-  const readingMinutes = Array.isArray(post.body)
-    ? Math.max(1, Math.round(readingTime(portableTextToPlain(post.body)).minutes))
-    : undefined;
+  const url = absoluteUrl(`/blog/${slug}`);
+  const text = intro?.content ?? body.map(blockText).join("\n");
+  const readingMinutes = Math.max(1, Math.round(readingTime(text).minutes));
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -231,46 +194,65 @@ export default async function PostPage({
   };
 
   return (
-    <Container className="max-w-3xl">
+    <Container
+      className={`${articleFont.className} max-w-[52rem] px-5 pt-6 pb-16 sm:pt-9`}
+    >
       <JsonLd data={jsonLd} />
       <BlogReadTracker
-        slug={post.slug?.current}
+        slug={slug}
         title={post.title}
-        source="sanity"
+        source={intro ? "mdx" : "sanity"}
         readingMinutes={readingMinutes}
       />
-      <Link href="/blog" className="hover:underline">
+      <Link
+        href="/blog"
+        className="text-base text-blue-700 underline-offset-4 hover:underline dark:text-blue-300"
+      >
         ← Back to posts
       </Link>
-      {postImageUrl && (
-        <div className="flex items-center justify-center">
-          <img
-            src={postImageUrl}
-            alt={post.title}
-            width={coverWidth}
-            height={coverHeight}
-            fetchPriority="high"
-            decoding="async"
-            className="h-auto w-80 rounded-xl"
-            style={{ maxWidth: "100%" }}
-          />
+      <article className="mt-4">
+        <header className="mb-5 border-b pb-5">
+          <h1 className="text-3xl leading-[1.14] font-bold tracking-tight text-balance sm:text-[2.5rem]">
+            {post.title}
+          </h1>
+          <p className="mt-3 text-[0.95rem] text-neutral-600 dark:text-neutral-400">
+            <time dateTime={post.publishedAt}>
+              {new Date(post.publishedAt).toLocaleDateString("en-US", {
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+                timeZone: "UTC",
+              })}
+            </time>
+            {" · "}
+            {readingMinutes} min read
+          </p>
+        </header>
+        {postImageUrl && (
+          <div className="mb-6 flex items-center justify-center">
+            <img
+              src={postImageUrl}
+              alt={post.image?.alt ?? ""}
+              width={coverWidth}
+              height={coverHeight}
+              fetchPriority="high"
+              decoding="async"
+              className="h-auto max-h-48 w-80 rounded-xl object-contain"
+              style={{ maxWidth: "100%" }}
+            />
+          </div>
+        )}
+        <Contents blocks={body} />
+        <div data-blog-article className="article-body">
+          {intro ? (
+            <CustomMDX source={intro.content} />
+          ) : (
+            <div className="prose">
+              <PortableText value={body} components={portableTextComponents} />
+            </div>
+          )}
         </div>
-      )}
-      <h1 className="text-4xl font-semibold">{post.title}</h1>
-      {/* manas */}
-      <p className="mt-4 mb-16 font-mono text-xs">
-        Published: {new Date(post.publishedAt).toLocaleDateString()}
-      </p>
-      {Array.isArray(post.body) && (
-        <div
-          data-blog-article
-          className="prose max-w-none font-mono text-base text-neutral-900 dark:text-neutral-200">
-          <PortableText
-            value={bodyWithHighlight}
-            components={portableTextComponents}
-          />
-        </div>
-      )}
+      </article>
     </Container>
   );
 }

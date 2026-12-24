@@ -44,7 +44,6 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
-
 }
 
 :root {
@@ -81,8 +80,7 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
-  
-  }
+}
 
 .dark {
   --background: oklch(0 0 0);
@@ -136,85 +134,238 @@
   display: none;
 }
 
-@layer base {
-  .prose {
-    max-width: 65ch;
-    line-height: 1.7;
-    font-size: 0.9rem;
-  }
+.article-body .prose {
+  max-width: none;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.011em;
+  line-height: 1.75rem;
+  color: #333;
+  overflow-wrap: anywhere;
+}
 
-  .prose h1,
-  .prose h2,
-  .prose h3,
-  .prose h4 {
-    font-weight: 600;
-    letter-spacing: -0.03em;
-  }
+.dark .article-body .prose {
+  color: #e5e5e5;
+}
 
-  .prose h1 {
-    font-size: 1.9rem;
-    margin-top: 1.75rem;
-    margin-bottom: 1rem;
-  }
+/* One gap per transition. Keep labels and examples close to the text
+   they introduce, with a larger break at the start of a section. */
+.article-body .prose > * {
+  margin-block: 0;
+}
 
-  .prose h2 {
-    font-size: 1.4rem;
-    margin-top: 1.5rem;
-    margin-bottom: 0.75rem;
-  }
+.article-body .prose > * + * {
+  margin-top: 0.9em;
+}
 
-  .prose h3 {
-    font-size: 1.15rem;
-    margin-top: 1.25rem;
-    margin-bottom: 0.6rem;
-  }
+.article-body .prose > p + p {
+  margin-top: 0.45rem;
+}
 
-  .prose p,
-  .prose ul,
-  .prose ol,
-  .prose pre,
-  .prose blockquote {
-    margin-top: 0.8rem;
-    margin-bottom: 0.8rem;
-  }
+.article-body .prose > p + p.mapping {
+  margin-top: 0;
+}
 
-  .prose ul {
-    list-style-type: disc;
-    padding-left: 1.5rem;
-  }
+.article-body .prose > p.mapping + p {
+  margin-top: 0.75rem;
+}
 
-  .prose ol {
-    list-style-type: decimal;
-    padding-left: 1.5rem;
-  }
+.article-body .prose > :is(h2, h3, h4, h5, h6) + * {
+  margin-top: 0.4rem;
+}
 
-  .prose li {
-    margin-top: 0.35rem;
-    margin-bottom: 0.35rem;
-  }
+.article-body .prose > :is(p, ul, ol) + :is(figure, ul, ol) {
+  margin-top: 0.6rem;
+}
 
-  .prose a {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-  }
+.article-body .prose > * + :is(h2, h3, h4, h5, h6) {
+  margin-top: 2rem;
+}
 
-  .prose code {
-    padding: 0.15rem 0.3rem ;
-    border-radius: 0.25rem;
-  }
+.article-body .prose :is(p, li, blockquote) {
+  text-wrap: pretty;
+}
 
-  .prose pre {
-    padding: 0.5rem ;
-    border-radius: 0.75rem;
-    overflow-x: auto;
-  }
+.article-body :is(ul, ol) {
+  padding-inline-start: 1.4em;
+}
 
-  .dark .prose {
-    color: var(--foreground);
-  }
+.article-body ul {
+  list-style: disc;
+}
+.article-body ol {
+  list-style: decimal;
+}
+.article-body li + li {
+  margin-top: 0.3em;
+}
+.article-body li::marker {
+  font-weight: 700;
+}
+.article-body li > :is(ul, ol) {
+  margin-top: 0.3em;
+}
 
-  .dark .prose a {
-    color: var(--primary);
+.article-body .prose a {
+  color: #1d4ed8;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  text-decoration-thickness: 1px;
+}
+
+.dark .article-body .prose a {
+  color: #93c5fd;
+}
+
+.article-body .prose a:is(:hover, :focus-visible) {
+  text-decoration-thickness: 2px;
+}
+
+.article-body :is(h2, h3, h4, h5, h6) {
+  text-wrap: balance;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: inherit;
+}
+
+.article-body h2 {
+  font-size: clamp(1.55rem, 4vw, 1.9rem);
+}
+.article-body h3 {
+  font-size: 1.3em;
+}
+.article-body h4 {
+  font-size: 1.12em;
+}
+
+.article-body blockquote {
+  padding: 0.25em 0 0.25em 1em;
+  font-style: italic;
+  border-left: 3px solid var(--muted-foreground);
+}
+
+.article-body code {
+  font-weight: 400;
+  font-family: var(--font-geist-mono), monospace;
+}
+
+.article-body :not(pre) > code {
+  font-family: monospace;
+  font-size: 0.875em;
+  line-height: 1;
+  padding: 0.25em 0.5em;
+  border-radius: 0;
+  color: #da1039;
+  background: #f5f5f5;
+  box-decoration-break: clone;
+}
+
+.dark .article-body :not(pre) > code {
+  color: #ff94ad;
+  background: #292327;
+}
+
+.article-body pre {
+  letter-spacing: normal;
+  overflow-x: auto;
+  margin: 0;
+  padding: 0.875rem 0;
+  border-radius: 0;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+.article-body pre code {
+  display: block;
+  min-width: 100%;
+  width: max-content;
+  padding: 0 1rem;
+}
+
+.article-body .highlighted {
+  display: inline-block;
+  width: calc(100% + 2rem);
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  background: #60a5fa20;
+  box-shadow: inset 3px 0 #60a5fa;
+}
+
+.article-body blockquote {
+  white-space: pre-line;
+  color: color-mix(in srgb, currentColor 85%, transparent);
+  border-inline-start-color: #8293aa;
+}
+.article-body .article-equation,
+.article-body .article-table {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding: 0.75rem 1rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.article-body .katex-display {
+  margin: 0.35em auto;
+  width: max-content;
+}
+.article-body .katex {
+  font-size: 1.05em;
+  letter-spacing: normal;
+}
+.article-body .article-callout,
+.article-body .article-toggle {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.8em 1em;
+}
+.article-body .article-callout {
+  white-space: pre-wrap;
+  border-inline-start: 4px solid #6395db;
+}
+.article-body .article-callout[data-tone="tip"] {
+  border-inline-start-color: #2ba27c;
+}
+.article-body .article-callout[data-tone="warning"] {
+  border-inline-start-color: #da9123;
+}
+.article-body .article-toggle summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.article-body .article-toggle p {
+  margin-top: 0.5em;
+}
+.article-body table {
+  width: 100%;
+  text-align: left;
+  overflow-wrap: normal;
+}
+.article-body caption {
+  font-weight: 700;
+  text-align: left;
+}
+.article-body :is(td, th) {
+  padding: 0.45em 0.8em;
+  border-bottom: 1px solid var(--border);
+}
+.article-body pre {
+  color: #e6edf3;
+}
+.article-body :not(pre) > code {
+  border-radius: 0.25rem;
+  padding: 0.1em 0.3em;
+}
+.article-body li > :is(ul, ol) {
+  padding-inline-start: 1.15em;
+  margin-block: 0.45em;
+}
+@media (max-width: 480px) {
+  .article-body .prose {
+    font-size: 1.0625rem;
+  }
+  .article-body .article-equation {
+    font-size: 0.91rem;
   }
 }

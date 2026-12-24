@@ -1,24 +1,16 @@
-import { getAllPosts } from "@/lib/blog";
+import { getPosts } from "@/sanity/posts";
 import { siteConfig } from "@/lib/site";
 import { socialLinks } from "@/lib/social";
 import { projects } from "@/data/projects/projects";
-import { client } from "@/sanity/client";
-import { SanityDocument } from "next-sanity";
 
 // llms.txt (https://llmstxt.org): a plain-text map of the site for AI agents.
 // Built from the same data as the pages, so it stays in sync automatically.
 
-const POSTS_QUERY = `*[
-  _type == "post"
-  && defined(slug.current)
-]|order(publishedAt desc)[0...50]{title, description, "slug": slug.current}`;
-
-export const revalidate = 86400;
+export const revalidate = 60;
 
 export async function GET() {
   const { url } = siteConfig;
-  const posts = await client.fetch<SanityDocument[]>(POSTS_QUERY);
-  const mdxPosts = getAllPosts();
+  const posts = await getPosts();
 
   const line = (title: string, href: string, note?: string) =>
     `- [${title}](${href})${note ? `: ${note}` : ""}`;
@@ -39,14 +31,15 @@ export async function GET() {
     "",
     "## Projects",
     ...projects.map((p) =>
-      line(p.title, `${url}/projects/${p.slug}`, `${p.description} (${p.status})`),
+      line(
+        p.title,
+        `${url}/projects/${p.slug}`,
+        `${p.description} (${p.status})`,
+      ),
     ),
     "",
     "## Blog posts",
     ...posts.map((p) => line(p.title, `${url}/blog/${p.slug}`, p.description)),
-    ...mdxPosts.map((p) =>
-      line(p.metadata.title, `${url}/blogs/${p.slug}`, p.metadata.summary),
-    ),
     "",
     "## Elsewhere",
     ...socialLinks.map((l) => line(l.name, l.href)),

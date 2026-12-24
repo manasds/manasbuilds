@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { track } from "@/lib/analytics";
 
 const SCROLL_MILESTONES = [25, 50, 75, 100];
@@ -26,7 +26,13 @@ type Props = {
  *  - blog_time_spent        when the reader leaves/hides the page, with
  *                           active (visible + not idle) seconds and max scroll
  */
-export function BlogReadTracker({ slug, title, source, readingMinutes }: Props) {
+export function BlogReadTracker({
+  slug,
+  title,
+  source,
+  readingMinutes,
+}: Props) {
+  const progress = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const base = { slug, title, source, reading_minutes: readingMinutes };
     const article = document.querySelector<HTMLElement>("[data-blog-article]");
@@ -67,6 +73,8 @@ export function BlogReadTracker({ slug, title, source, readingMinutes }: Props) 
     const onScroll = () => {
       markActive();
       const d = depth();
+      if (progress.current)
+        progress.current.style.transform = `scaleX(${d / 100})`;
       if (d > maxDepth) maxDepth = d;
       for (const m of SCROLL_MILESTONES) {
         if (maxDepth >= m && !hit.has(m)) {
@@ -127,12 +135,21 @@ export function BlogReadTracker({ slug, title, source, readingMinutes }: Props) 
       // Client-side navigation away from the post.
       report();
       window.clearInterval(interval);
-      activityEvents.forEach((ev) => window.removeEventListener(ev, markActive));
+      activityEvents.forEach((ev) =>
+        window.removeEventListener(ev, markActive),
+      );
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", report);
     };
   }, [slug, title, source, readingMinutes]);
 
-  return null;
+  return (
+    <div
+      ref={progress}
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-blue-500"
+      style={{ transform: "scaleX(0)" }}
+    />
+  );
 }

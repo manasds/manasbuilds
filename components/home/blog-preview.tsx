@@ -1,16 +1,10 @@
+import { getPosts } from "@/sanity/posts";
 import Link from "next/link";
-import { type SanityDocument } from "next-sanity";
 import { DashedSeparator } from "@/components/dashed-separator";
 import { SectionHeader } from "@/components/home/section-header";
-import { client, postFetchOptions } from "@/sanity/client";
-
-const POSTS_QUERY = `*[
-  _type == "post"
-  && defined(slug.current)
-]|order(publishedAt desc)[0...4]{_id, description, title, slug, publishedAt}`;
 
 export async function BlogPreview() {
-  const posts = await client.fetch<SanityDocument[]>(POSTS_QUERY, {}, postFetchOptions);
+  const posts = (await getPosts()).slice(0, 4);
 
   return (
     <section>
@@ -21,20 +15,22 @@ export async function BlogPreview() {
       />
       <div className="space-y-4">
         {posts.map((post, i) => (
-          <div key={post._id} className="py-4 relative">
+          <div key={post.slug} className="relative py-4">
             <Link
-              href={`/blog/${post.slug.current}`}
+              href={`/blog/${post.slug}`}
               data-track="blog_post_clicked"
-              data-track-slug={post.slug.current}
+              data-track-slug={post.slug}
               data-track-position={String(i + 1)}
               data-track-location="home"
-              className="space-y-1 block"
+              className="block space-y-1"
             >
-              <h3 className="text-lg font-medium hover:underline underline-offset-4">
+              <h3 className="text-lg font-medium underline-offset-4 hover:underline">
                 {post.title}
               </h3>
               {post.description && (
-                <p className="text-sm text-neutral-600 dark:text-neutral-400">{post.description}</p>
+                <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                  {post.description}
+                </p>
               )}
               <p className="text-xs text-neutral-500">
                 {new Date(post.publishedAt).toLocaleDateString("en-US", {
@@ -47,7 +43,7 @@ export async function BlogPreview() {
             <DashedSeparator
               dashWidth={16}
               gap={12}
-              className="text-neutral-300 dark:text-neutral-600 absolute bottom-0"
+              className="absolute bottom-0 text-neutral-300 dark:text-neutral-600"
             />
           </div>
         ))}

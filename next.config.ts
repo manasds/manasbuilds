@@ -35,6 +35,9 @@ const nextConfig: NextConfig = {
   },
   pageExtensions: ["ts", "tsx", "mdx"],
   allowedDevOrigins: ["**.*"],
+  async redirects() {
+    return [{ source: "/blogs/:slug*", destination: "/blog/:slug*", permanent: true }];
+  },
   // PostHog reverse proxy: events go to /ingest on our own domain so ad
   // blockers don't drop them. Set NEXT_PUBLIC_POSTHOG_REGION=eu for EU cloud.
   async rewrites() {
