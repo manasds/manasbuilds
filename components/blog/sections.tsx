@@ -49,41 +49,6 @@ function anchor(block: Pick<Block, "_key">) {
   return "section-" + block._key;
 }
 
-export function Contents({ blocks }: { blocks: Block[] }) {
-  const headings = blocks.filter(
-    (block) =>
-      block._type === "block" &&
-      block._key &&
-      /^h[1-6]$/.test(block.style ?? "") &&
-      blockText(block).trim(),
-  );
-  if (headings.length < 3) return null;
-  return (
-    <nav aria-label="Table of contents" className="mb-6 border-b pb-4">
-      <details>
-        <summary className="cursor-pointer text-base font-bold text-blue-700 dark:text-blue-300">
-          On this page ({headings.length})
-        </summary>
-        <ul className="mt-3 space-y-2 text-base leading-snug">
-          {headings.map((heading) => (
-            <li
-              key={heading._key}
-              className={heading.style === "h2" ? "font-bold" : "pl-4"}
-            >
-              <a
-                className="underline-offset-4 hover:underline"
-                href={"#" + anchor(heading)}
-              >
-                {blockText(heading)}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </details>
-    </nav>
-  );
-}
-
 function Heading({
   value,
   children,

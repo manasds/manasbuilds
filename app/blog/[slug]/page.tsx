@@ -11,7 +11,6 @@ import { technicalTypes } from "@/components/blog/technical";
 import { searchExample } from "@/components/blog/legacy-search";
 import { CodeBlock } from "@/components/blog/code-block";
 import {
-  Contents,
   headings,
   blockText,
   prepareBlocks,
@@ -242,7 +241,6 @@ export default async function PostPage({
             />
           </div>
         )}
-        <Contents blocks={body} />
         <div data-blog-article className="article-body">
           {intro ? (
             <CustomMDX source={intro.content} />
