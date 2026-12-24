@@ -1,4 +1,9 @@
-type SourceLink = { _key: string; title?: string; url?: string };
+type SourceLink = {
+  _key: string;
+  title?: string;
+  description?: string;
+  url?: string;
+};
 
 export function References({ links }: { links?: SourceLink[] | null }) {
   const sources = links?.filter(
@@ -14,12 +19,15 @@ export function References({ links }: { links?: SourceLink[] | null }) {
       <h2 id="references" className="text-xl font-bold">
         References
       </h2>
-      <ol className="mt-3 list-decimal space-y-2 pl-5 text-base marker:text-neutral-500">
-        {sources.map(({ _key, title, url }) => (
+      <ol className="mt-3 list-decimal space-y-4 pl-5 text-base marker:text-neutral-500">
+        {sources.map(({ _key, title, description, url }) => (
           <li key={_key} className="pl-1 [overflow-wrap:anywhere]">
+            {description?.trim() && (
+              <p className="mb-1 whitespace-pre-line">{description.trim()}</p>
+            )}
             <a
               href={url}
-              className="underline decoration-neutral-400 underline-offset-4 hover:decoration-current"
+              className="font-semibold underline decoration-neutral-400 underline-offset-4 hover:decoration-current"
             >
               {title?.trim() || url}
             </a>

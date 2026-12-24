@@ -40,7 +40,7 @@ const POST_QUERY = `*[_type == "post" && slug.current == $slug][0]{
     ...,
     "dimensions": asset->metadata.dimensions { width, height }
   },
-  sourceLinks[]{_key, title, url},
+  sourceLinks[]{_key, title, description, url},
   body[]{
     ...,
     _type == "image" => {
