@@ -254,6 +254,16 @@
   color: inherit;
 }
 
+.article-body .prose > p code {
+  color: #c72545;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.875em;
+}
+
+.dark .article-body .prose > p code {
+  color: #ff94ad;
+}
+
 .article-body pre {
   letter-spacing: normal;
   overflow-x: auto;
