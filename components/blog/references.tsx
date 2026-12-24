@@ -5,7 +5,15 @@ type SourceLink = {
   url?: string;
 };
 
-export function References({ links }: { links?: SourceLink[] | null }) {
+export function References({
+  title,
+  intro,
+  links,
+}: {
+  title?: string | null;
+  intro?: string | null;
+  links?: SourceLink[] | null;
+}) {
   const sources = links?.filter(
     ({ url }) =>
       url &&
@@ -15,10 +23,16 @@ export function References({ links }: { links?: SourceLink[] | null }) {
   if (!sources?.length) return null;
 
   return (
-    <section aria-labelledby="references" className="mt-10 border-t pt-5">
+    <section
+      aria-labelledby="references"
+      className="mt-10 border-t pt-5 [overflow-wrap:anywhere]"
+    >
       <h2 id="references" className="text-xl font-bold">
-        References
+        {title?.trim() || "References"}
       </h2>
+      {intro?.trim() && (
+        <p className="mt-2 text-base whitespace-pre-line">{intro.trim()}</p>
+      )}
       <ol className="mt-3 list-decimal space-y-4 pl-5 text-base marker:text-neutral-500">
         {sources.map(({ _key, title, description, url }) => (
           <li key={_key} className="pl-1 [overflow-wrap:anywhere]">

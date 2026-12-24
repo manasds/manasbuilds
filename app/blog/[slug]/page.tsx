@@ -40,6 +40,8 @@ const POST_QUERY = `*[_type == "post" && slug.current == $slug][0]{
     ...,
     "dimensions": asset->metadata.dimensions { width, height }
   },
+  referencesTitle,
+  referencesIntro,
   sourceLinks[]{_key, title, description, url},
   body[]{
     ...,
@@ -117,6 +119,8 @@ const getPost = cache(async (slug: string) => {
       publishedAt: intro.metadata.publishedAt,
       image: null,
       body: [],
+      referencesTitle: null,
+      referencesIntro: null,
       sourceLinks: [],
     },
   };
@@ -253,7 +257,11 @@ export default async function PostPage({
             </div>
           )}
         </div>
-        <References links={post.sourceLinks} />
+        <References
+          title={post.referencesTitle}
+          intro={post.referencesIntro}
+          links={post.sourceLinks}
+        />
       </article>
     </Container>
   );
