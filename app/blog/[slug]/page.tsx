@@ -23,6 +23,7 @@ import { Container } from "@/components/container";
 import { JsonLd } from "@/components/json-ld";
 import { siteConfig, absoluteUrl } from "@/lib/site";
 import { BlogReadTracker } from "@/components/blog-read-tracker";
+import { ReadingScrollbar } from "@/components/blog/reading-scrollbar";
 import readingTime from "reading-time";
 
 const articleFont = Assistant({
@@ -204,6 +205,7 @@ export default async function PostPage({
       className={`${articleFont.className} max-w-[52rem] px-5 pt-6 pb-16 sm:pt-9`}
     >
       <JsonLd data={jsonLd} />
+      <ReadingScrollbar />
       <BlogReadTracker
         slug={slug}
         title={post.title}

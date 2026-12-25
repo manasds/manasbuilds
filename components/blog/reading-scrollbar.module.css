@@ -1,0 +1,49 @@
+.slider {
+  display: none;
+}
+
+@media (min-width: 960px) and (pointer: fine) and (forced-colors: none) {
+  html:has(.slider:not([hidden])) {
+    scrollbar-width: none;
+  }
+
+  .slider:not([hidden]) {
+    --tick: linear-gradient(currentColor 1px, transparent 1px);
+    position: fixed;
+    z-index: 20;
+    left: max(8px, calc(50% - 26rem - 48px));
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: min(50vh, 401px);
+    display: block;
+    appearance: none;
+    writing-mode: vertical-lr;
+    cursor: pointer;
+    color: color-mix(in srgb, var(--foreground) 22%, transparent);
+    background:
+      var(--tick) left 8px top / 16px 50px repeat-y,
+      var(--tick) left 8px top / 8px 10px repeat-y;
+    --marker: color-mix(in srgb, var(--foreground) 75%, transparent);
+  }
+
+  .slider:is(:hover, :focus-visible) {
+    --marker: var(--foreground);
+  }
+
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 24px;
+    height: 5px;
+    border-radius: 2px;
+    background: var(--marker);
+  }
+
+  .slider::-moz-range-thumb {
+    width: 24px;
+    height: 5px;
+    border: none;
+    border-radius: 2px;
+    background: var(--marker);
+  }
+}
