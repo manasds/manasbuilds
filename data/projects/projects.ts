@@ -27,7 +27,7 @@ export const projects: projecttype[] = [
       "Daily planner with a task board, calendar, focus timer, and time tracker — works offline.",
     content:
       "Plan your day on a board and a calendar, run a focus timer, and see the hours you put into building and learning. Includes a drag-and-drop task board, week calendar for time-blocking, focus timer with analytics, and a canvas for saved links — free and works offline.",
-    url: "https://tasky.manasbuilds.me",
+    url: "https://tasky.manasdubey.com",
     bg: "/images/bg8.webp",
     src: ["/tasky.png"],
   },
@@ -43,7 +43,7 @@ export const projects: projecttype[] = [
       "Share files peer-to-peer without any login, signup, or uploads.",
     content:
       "Share files peer-to-peer without any login, signup, or uploads — just drag and drop and share the link via QR code and you are done.",
-    url: "https://flint.manasbuilds.me",
+    url: "https://flint.manasdubey.com",
     github: "https://github.com/manasds/flint",
     bg: "/images/bg2.jpg",
     src: ["/flint.webp", "/flint-2.webp"],

@@ -6,7 +6,7 @@ import { socialLinks } from "@/lib/social";
 export const siteConfig = {
   name: "Manas Builds",
   author: "Manas Dubey",
-  url: "https://www.manasbuilds.me",
+  url: "https://www.manasdubey.com",
   title: "Manas - Full Stack Developer React TypeScript  ",
   description: "I love building stuff and curious to dive into it ,I like to build solutions for the problems I face on regular basis. In the age of AI,I like to create the products which try to solve the exact pain points.I also love learning Learning about tech, history and stuff My latest projects were Flint which is a web ITCP2P file transfer app and Tasky, which is my task manager and bookmark and link manager." ,
   twitter: "@manastwts",
