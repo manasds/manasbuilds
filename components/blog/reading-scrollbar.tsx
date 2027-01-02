@@ -50,10 +50,9 @@ export function ReadingScrollbar() {
 
     function updatePosition() {
       slider.valueAsNumber = Math.round(window.scrollY);
-      const percent = Math.round(
-        (slider.valueAsNumber / Number(slider.max)) * 100,
-      );
-      slider.setAttribute("aria-valuetext", `${percent}%`);
+      const progress = slider.valueAsNumber / Number(slider.max);
+      slider.parentElement?.style.setProperty("--progress", String(progress));
+      slider.setAttribute("aria-valuetext", `${Math.round(progress * 100)}%`);
     }
 
     function measure() {

@@ -17,13 +17,23 @@
     height: min(50vh, 401px);
     display: block;
     color: var(--foreground);
-    --marker: color-mix(in srgb, currentColor 75%, transparent);
-    --zoom: scale(1);
+    --thumb-height: 5px;
   }
 
   .ticks {
     position: absolute;
-    inset: 0 auto 0 8px;
+    inset: 0 0 0 8px;
+    /* The thumb center travels between the two half-height insets. */
+    --center: calc(
+      var(--thumb-height) / 2 + (100% - var(--thumb-height)) *
+        var(--progress, 0)
+    );
+    mask-image: linear-gradient(
+      black calc(var(--center) - 9px),
+      transparent calc(var(--center) - 6px),
+      transparent calc(var(--center) + 6px),
+      black calc(var(--center) + 9px)
+    );
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -59,21 +69,27 @@
   .slider::-webkit-slider-thumb {
     appearance: none;
     width: 24px;
-    height: 5px;
+    height: var(--thumb-height);
     border-radius: 2px;
-    background: var(--marker);
-    transform: translateX(-4px) var(--zoom);
+    background: var(
+      --marker,
+      color-mix(in srgb, currentColor 75%, transparent)
+    );
+    transform: translateX(-4px) var(--zoom, scale(1));
     transform-origin: left;
     transition: transform 180ms ease-out;
   }
 
   .slider::-moz-range-thumb {
     width: 24px;
-    height: 5px;
+    height: var(--thumb-height);
     border: none;
     border-radius: 2px;
-    background: var(--marker);
-    transform: translateX(-4px) var(--zoom);
+    background: var(
+      --marker,
+      color-mix(in srgb, currentColor 75%, transparent)
+    );
+    transform: translateX(-4px) var(--zoom, scale(1));
     transform-origin: left;
     transition: transform 180ms ease-out;
   }
