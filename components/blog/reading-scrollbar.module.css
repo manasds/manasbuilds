@@ -31,20 +31,21 @@
     height: 1px;
     background: currentColor;
     border-radius: 2px;
+    transform-origin: left center;
     transition:
-      width 140ms ease-out,
-      opacity 140ms ease-out;
+      transform 140ms ease-out,
+      opacity 140ms ease;
   }
 
   .ticks [data-marker] {
     width: 24px;
     height: 5px;
-    opacity: 0.75;
+    opacity: 0.8;
+    transition: transform 180ms ease-out;
   }
 
-  .rail:is(:hover, :focus-within) [data-marker] {
-    width: 36px;
-    height: 7px;
+  .rail:is(:hover, :has(:focus-visible)) [data-marker] {
+    transform: scale(1.5, 1.4);
     opacity: 1;
   }
 
@@ -78,7 +79,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ticks span {
+    .ticks span,
+    .ticks [data-marker] {
       transition: none;
     }
   }

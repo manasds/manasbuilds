@@ -58,11 +58,13 @@ export function ReadingScrollbar() {
           const width = major ? 16 : 8;
           const weight =
             hover === null ? 0 : Math.exp(-((index - hover) ** 2) / 6);
+          const active = hover !== null && index === Math.round(hover);
           return (
             <span
               key={index}
               style={{
-                width: width + weight * (38 - width),
+                width,
+                transform: `scale(${1 + weight * (38 / width - 1)}, ${active ? 3 : 1})`,
                 opacity: (major ? 0.36 : 0.23) + weight * 0.62,
               }}
             />
